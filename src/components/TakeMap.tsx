@@ -6,7 +6,8 @@ import { setWorkerUrl } from "maplibre-gl";
 
 // Turbopack can't bundle MapLibre's worker; serve the prebuilt one from /public.
 setWorkerUrl("/maplibre-gl-worker.mjs");
-import { MAP_STYLE, TORONTO, catMeta, pinSize, type Take } from "@/lib/supabase";
+import { MAP_STYLES, TORONTO, catMeta, pinSize, type Take } from "@/lib/supabase";
+import { useTheme } from "@/lib/theme";
 
 type Props = {
   takes: Take[];
@@ -29,10 +30,11 @@ export default function TakeMap({
   interactive = true,
   scale = 1,
 }: Props) {
+  const { theme } = useTheme();
   return (
     <Map
       initialViewState={TORONTO}
-      mapStyle={MAP_STYLE}
+      mapStyle={MAP_STYLES[theme]}
       style={{ position: "absolute", inset: 0 }}
       onClick={(e: MapLayerMouseEvent) => onMapClick?.({ lat: e.lngLat.lat, lng: e.lngLat.lng })}
       interactive={interactive}
@@ -58,7 +60,7 @@ export default function TakeMap({
                 height: size,
                 background: color,
                 boxShadow: `0 0 ${size / 1.5}px ${color}`,
-                outline: selectedId === t.id ? "3px solid white" : "none",
+                outline: selectedId === t.id ? "3px solid var(--fg)" : "none",
                 ["--pin-color" as string]: color,
               }}
             />

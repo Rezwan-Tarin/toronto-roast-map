@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { CATEGORIES, catMeta, ensureUser, supabase, type Category, type Take } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
@@ -85,9 +86,9 @@ export default function Home() {
 
       {/* header */}
       <div className="pointer-events-none absolute inset-x-0 top-0 p-4">
-        <div className="pointer-events-auto inline-block rounded-2xl bg-black/70 px-4 py-3 backdrop-blur">
+        <div className="pointer-events-auto inline-block rounded-2xl bg-panel px-4 py-3 backdrop-blur">
           <h1 className="text-lg font-bold">🔥 Toronto Roast Map</h1>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-muted">
             {authError
               ? `Sign-in failed: ${authError}`
               : loading
@@ -98,20 +99,21 @@ export default function Home() {
           </p>
         </div>
       </div>
+      <ThemeToggle className="absolute right-4 top-4" />
 
       {toast && (
-        <div className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black shadow-lg">
+        <div className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg shadow-lg">
           {toast}
         </div>
       )}
 
       {/* compose sheet */}
       {draft && (
-        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-neutral-900 p-5 pb-8 shadow-2xl">
+        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
           <div className="mx-auto max-w-md space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">Roast this spot</h2>
-              <button onClick={() => setDraft(null)} className="text-neutral-400">
+              <button onClick={() => setDraft(null)} className="text-muted">
                 ✕
               </button>
             </div>
@@ -123,9 +125,9 @@ export default function Home() {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Line 1 delay again. Shocking."
-                className="w-full resize-none rounded-xl bg-neutral-800 p-3 text-base outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full resize-none rounded-xl bg-field p-3 text-base outline-none focus:ring-2 focus:ring-orange-500"
               />
-              <span className="absolute bottom-2 right-3 text-xs text-neutral-500">{body.length}/140</span>
+              <span className="absolute bottom-2 right-3 text-xs text-muted">{body.length}/140</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((c) => (
@@ -134,8 +136,8 @@ export default function Home() {
                   onClick={() => setCategory(c.id)}
                   className="rounded-full px-3 py-1.5 text-sm font-medium transition"
                   style={{
-                    background: category === c.id ? c.color : "#262626",
-                    color: category === c.id ? "#000" : "#d4d4d4",
+                    background: category === c.id ? c.color : "var(--chip)",
+                    color: category === c.id ? "#000" : "var(--chip-fg)",
                   }}
                 >
                   {c.emoji} {c.label}
@@ -155,7 +157,7 @@ export default function Home() {
 
       {/* take detail sheet */}
       {live && (
-        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-neutral-900 p-5 pb-8 shadow-2xl">
+        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
           <div className="mx-auto max-w-md space-y-4">
             <div className="flex items-center justify-between">
               <span
@@ -164,7 +166,7 @@ export default function Home() {
               >
                 {catMeta(live.category).emoji} {catMeta(live.category).label}
               </span>
-              <button onClick={() => setSelected(null)} className="text-neutral-400">
+              <button onClick={() => setSelected(null)} className="text-muted">
                 ✕
               </button>
             </div>
@@ -172,7 +174,7 @@ export default function Home() {
             <button
               onClick={() => toggleVote(live)}
               className={`w-full rounded-xl py-3 font-bold transition ${
-                myVotes.has(live.id) ? "bg-orange-500 text-black" : "bg-neutral-800 text-white"
+                myVotes.has(live.id) ? "bg-orange-500 text-black" : "bg-field text-fg"
               }`}
             >
               {myVotes.has(live.id) ? "🔥 You agree" : "👍 Agree"} · {live.vote_count}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { catMeta } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
@@ -51,14 +52,14 @@ export default function Screen() {
   }, []);
 
   return (
-    <main className="fixed inset-0 flex overflow-hidden bg-black">
+    <main className="fixed inset-0 flex overflow-hidden bg-bg">
       {/* map */}
       <div className="relative flex-1">
         <TakeMap takes={takes} fresh={fresh} scale={1.4} />
 
         {/* AI banner */}
         <div className="pointer-events-none absolute inset-x-0 top-0 p-6">
-          <div className="pointer-events-auto max-w-3xl rounded-2xl bg-black/75 p-5 backdrop-blur">
+          <div className="pointer-events-auto max-w-3xl rounded-2xl bg-panel p-5 backdrop-blur">
             <div className="flex items-center justify-between gap-4">
               <h1 className="text-3xl font-black tracking-tight">🔥 State of Toronto, tonight</h1>
               <button
@@ -71,17 +72,17 @@ export default function Screen() {
             </div>
             {summary ? (
               <div key={summary.summary} className="banner-in mt-3 space-y-3">
-                <p className="text-lg leading-relaxed text-neutral-100">{summary.summary}</p>
+                <p className="text-lg leading-relaxed text-fg">{summary.summary}</p>
                 <div className="flex flex-wrap gap-2">
                   {summary.themes.map((t, i) => (
-                    <span key={i} className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
+                    <span key={i} className="rounded-full bg-field px-3 py-1 text-sm font-semibold">
                       #{i + 1} {t}
                     </span>
                   ))}
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-neutral-400">
+              <p className="mt-2 text-muted">
                 {summaryError ?? "Drop some roasts, then hit the button for tonight's verdict."}
               </p>
             )}
@@ -93,13 +94,14 @@ export default function Screen() {
           <Stat label="roasts" value={takes.length} />
           <Stat label="votes" value={totalVotes} />
         </div>
+        <ThemeToggle className="absolute right-6 top-6" />
       </div>
 
       {/* sidebar */}
-      <aside className="flex w-[420px] shrink-0 flex-col border-l border-white/10 bg-neutral-950 p-6">
+      <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-side p-6">
         <h2 className="mb-4 text-xl font-bold">🏆 Top 10 roasts</h2>
         <div className="relative flex-1" style={{ minHeight: ROW_H * 10 }}>
-          {top.length === 0 && <p className="text-neutral-500">No roasts yet. Scan the code and be first.</p>}
+          {top.length === 0 && <p className="text-muted">No roasts yet. Scan the code and be first.</p>}
           {stable.map((t) => {
             const rank = rankOf.get(t.id)!;
             const c = catMeta(t.category);
@@ -109,7 +111,7 @@ export default function Screen() {
                 className="absolute inset-x-0 flex items-center gap-3 rounded-xl px-2 transition-transform duration-700 ease-out"
                 style={{ height: ROW_H - 6, transform: `translateY(${rank * ROW_H}px)` }}
               >
-                <span className="w-6 text-right text-lg font-black text-neutral-500">{rank + 1}</span>
+                <span className="w-6 text-right text-lg font-black text-muted">{rank + 1}</span>
                 <span
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg"
                   style={{ background: c.color }}
@@ -130,7 +132,7 @@ export default function Screen() {
           <div>
             <p className="text-xl font-black leading-tight">Scan to roast</p>
             <p className="text-sm text-neutral-600">No signup. Drop a take, vote on others.</p>
-            <p className="mt-1 break-all text-xs text-neutral-500">{joinUrl.replace(/^https?:\/\//, "")}</p>
+            <p className="mt-1 break-all text-xs text-muted">{joinUrl.replace(/^https?:\/\//, "")}</p>
           </div>
         </div>
       </aside>
@@ -140,9 +142,9 @@ export default function Screen() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-black/75 px-5 py-3 backdrop-blur">
+    <div className="rounded-2xl bg-panel px-5 py-3 backdrop-blur">
       <div className="text-3xl font-black tabular-nums">{value}</div>
-      <div className="text-xs uppercase tracking-widest text-neutral-400">{label}</div>
+      <div className="text-xs uppercase tracking-widest text-muted">{label}</div>
     </div>
   );
 }

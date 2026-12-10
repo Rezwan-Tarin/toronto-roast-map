@@ -34,7 +34,10 @@ export const catMeta = (c: string) => CATEGORIES.find((x) => x.id === c) ?? CATE
 export const pinSize = (votes: number) => Math.min(12 + votes * 3, 64);
 
 export const TORONTO = { longitude: -79.3832, latitude: 43.6532, zoom: 11 };
-export const MAP_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+export const MAP_STYLES = {
+  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+} as const;
 
 /** Returns the current user id, signing in anonymously on first visit. */
 export async function ensureUser(): Promise<string> {

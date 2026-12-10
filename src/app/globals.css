@@ -1,18 +1,61 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f4f5;
+  --fg: #18181b;
+  --muted: #71717a;
+  --panel: rgba(255, 255, 255, 0.85);
+  --surface: #ffffff;
+  --field: #f4f4f5;
+  --chip: #e4e4e7;
+  --chip-fg: #3f3f46;
+  --line: rgba(0, 0, 0, 0.1);
+  --side: #fafafa;
+  --pin-border: rgba(255, 255, 255, 0.95);
+}
+
+.dark {
+  --bg: #0a0a0a;
+  --fg: #ededed;
+  --muted: #a3a3a3;
+  --panel: rgba(0, 0, 0, 0.72);
+  --surface: #171717;
+  --field: #262626;
+  --chip: #262626;
+  --chip-fg: #d4d4d4;
+  --line: rgba(255, 255, 255, 0.1);
+  --side: #0a0a0a;
+  --pin-border: rgba(255, 255, 255, 0.85);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
+  --color-chip: var(--chip);
+  --color-chip-fg: var(--chip-fg);
+  --color-line: var(--line);
+  --color-side: var(--side);
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
-  background: #0a0a0a;
-  color: #ededed;
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   overscroll-behavior: none;
 }
 
 .pin {
   border-radius: 9999px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--pin-border);
   cursor: pointer;
   transition: width 0.4s ease, height 0.4s ease, box-shadow 0.4s ease;
 }
@@ -22,9 +65,9 @@ body {
 }
 
 .pin-draft {
-  background: white;
+  background: var(--fg);
   animation: pulse 1.2s ease-out infinite;
-  --pin-color: white;
+  --pin-color: var(--fg);
 }
 
 @keyframes pop {
