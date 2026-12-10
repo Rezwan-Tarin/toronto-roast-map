@@ -24,6 +24,8 @@ export async function POST() {
   if (error) return Response.json({ error: error.message }, { status: 500 });
   if (!takes?.length) return Response.json({ error: "No roasts yet" }, { status: 400 });
 
+  if (!process.env.ANTHROPIC_API_KEY) return Response.json(localSummary(takes));
+
   const list = takes.map((t) => `- [${t.category}, ${t.vote_count} votes] ${t.body}`).join("\n");
 
   try {
@@ -51,4 +53,31 @@ export async function POST() {
     const msg = e instanceof Anthropic.APIError ? `Claude API error (${e.status})` : "Summary failed";
     return Response.json({ error: msg }, { status: 500 });
   }
+}
+
+const LABELS: Record<string, string> = {
+  transit: "Transit rage",
+  housing: "Rent despair",
+  food: "Food opinions",
+  weather: "Weather whiplash",
+  sports: "Sports heartbreak",
+  other: "General chaos",
+};
+
+/** No-API-key fallback: a "State of Toronto" built straight from the votes. */
+function localSummary(takes: { body: string; category: string; vote_count: number }[]) {
+  const byCat = new Map<string, number>();
+  for (const t of takes) byCat.set(t.category, (byCat.get(t.category) ?? 0) + 1 + t.vote_count);
+  const ranked = [...byCat.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const top = takes[0];
+  const second = takes[1];
+  const lead = LABELS[ranked[0]] ?? "General chaos";
+  const summary = [
+    `The people have spoken, and tonight Toronto runs on ${lead.toLowerCase()}.`,
+    `The room's loudest truth, with ${top.vote_count} votes: "${top.body}"`,
+    second
+      ? `Close behind: "${second.body}" Same time next year, nothing will have changed.`
+      : "Same time next year, nothing will have changed.",
+  ].join(" ");
+  return { summary, themes: ranked.slice(0, 3).map((c) => LABELS[c] ?? c) };
 }
