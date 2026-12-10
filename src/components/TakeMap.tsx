@@ -2,6 +2,10 @@
 
 import Map, { Marker, type MapLayerMouseEvent } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { setWorkerUrl } from "maplibre-gl";
+
+// Turbopack can't bundle MapLibre's worker; serve the prebuilt one from /public.
+setWorkerUrl("/maplibre-gl-worker.mjs");
 import { MAP_STYLE, TORONTO, catMeta, pinSize, type Take } from "@/lib/supabase";
 
 type Props = {

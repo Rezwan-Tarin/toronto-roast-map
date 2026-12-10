@@ -72,5 +72,14 @@ create policy "insert own vote" on votes for insert to authenticated
 create policy "delete own vote" on votes for delete to authenticated
   using (auth.uid() = user_id);
 
+-- Table privileges (newer projects don't auto-grant to API roles). RLS still applies on top.
+grant usage on schema public to anon, authenticated;
+grant select on takes, votes to anon, authenticated;
+grant insert on takes to authenticated;
+grant insert, delete on votes to authenticated;
+
 -- Realtime
-alter publication supabase_realtime add table takes;
+do $$ begin
+  alter publication supabase_realtime add table takes;
+exception when duplicate_object then null;
+end $$;

@@ -72,7 +72,7 @@ function localSummary(takes: { body: string; category: string; vote_count: numbe
   const lead = LABELS[ranked[0]] ?? "General chaos";
   const summary = [
     `The people have spoken, and tonight Toronto runs on ${lead.toLowerCase()}.`,
-    `The room's loudest truth, with ${top.vote_count} votes: "${top.body}"`,
+    `The room's loudest truth, with ${top.vote_count} ${top.vote_count === 1 ? "vote" : "votes"}: "${top.body}"`,
     second
       ? `Close behind: "${second.body}" Same time next year, nothing will have changed.`
       : "Same time next year, nothing will have changed.",

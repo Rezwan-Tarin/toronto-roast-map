@@ -66,7 +66,7 @@ export default function Screen() {
                 disabled={summarizing || takes.length === 0}
                 className="shrink-0 rounded-full bg-orange-500 px-4 py-2 text-sm font-bold text-black disabled:opacity-50"
               >
-                {summarizing ? "Roasting…" : summary ? "Refresh" : "Ask Claude"}
+                {summarizing ? "Roasting…" : summary ? "Refresh" : "Roast the city"}
               </button>
             </div>
             {summary ? (
@@ -82,7 +82,7 @@ export default function Screen() {
               </div>
             ) : (
               <p className="mt-2 text-neutral-400">
-                {summaryError ?? "Drop some roasts, then ask Claude to sum up the city."}
+                {summaryError ?? "Drop some roasts, then hit the button for tonight's verdict."}
               </p>
             )}
           </div>
