@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase";
 
 const SummarySchema = z.object({
   summary: z.string(),
@@ -10,10 +11,7 @@ const SummarySchema = z.object({
 
 export async function POST() {
   const client = new Anthropic();
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const { data: takes, error } = await supabase
     .from("takes")
