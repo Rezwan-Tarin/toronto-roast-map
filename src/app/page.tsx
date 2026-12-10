@@ -94,8 +94,8 @@ export default function Home() {
               : loading
                 ? "Loading roasts…"
                 : takes.length === 0
-                  ? "No roasts yet. Tap the map to be first."
-                  : `${takes.length} roasts · tap the map to add yours`}
+                  ? "No roasts yet. Be the first!"
+                  : `${takes.length} roasts · tap a pin to vote`}
           </p>
         </div>
       </div>
@@ -107,12 +107,30 @@ export default function Home() {
         </div>
       )}
 
+      {/* add button: the obvious way in (tapping the map also works) */}
+      {!draft && !live && (
+        <button
+          onClick={() =>
+            setDraft({
+              lat: 43.6532 + (Math.random() - 0.5) * 0.04,
+              lng: -79.3832 + (Math.random() - 0.5) * 0.06,
+            })
+          }
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-6 py-4 text-lg font-bold text-black shadow-2xl transition hover:scale-105"
+        >
+          ＋ Add a roast
+        </button>
+      )}
+
       {/* compose sheet */}
       {draft && (
         <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
           <div className="mx-auto max-w-md space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Roast this spot</h2>
+              <div>
+                <h2 className="font-semibold">Roast this spot</h2>
+                <p className="text-xs text-muted">Tap the map to move your pin</p>
+              </div>
               <button onClick={() => setDraft(null)} className="text-muted">
                 ✕
               </button>
