@@ -6,6 +6,6 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://toronto-roa
 export const BUILDER = {
   name: "Rezwan Tarin",
   // Leave a link empty ("") to hide it.
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/rezwantarin",
   instagram: "",
 };

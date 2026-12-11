@@ -108,7 +108,7 @@ export default function Screen() {
           <Stat label="roasts" value={takes.length} />
           <Stat label="votes" value={totalVotes} />
         </div>
-        <FollowCard className="absolute bottom-10 right-6 hidden lg:block" />
+        <FollowCard className="absolute bottom-10 right-6 hidden lg:flex" />
         <ThemeToggle className="absolute right-3 top-3 lg:right-6 lg:top-6" />
       </div>
 

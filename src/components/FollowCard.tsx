@@ -12,17 +12,21 @@ export default function FollowCard({ className = "" }: { className?: string }) {
   if (!links.length) return null;
 
   return (
-    <div className={`rounded-2xl bg-white p-3 text-black shadow-xl ${className}`}>
-      <p className="mb-2 text-center text-sm font-bold">Liked it? Follow {BUILDER.name.split(" ")[0]}</p>
-      <div className="flex gap-3">
-        {links.map((l) => (
-          <div key={l.label} className="flex flex-col items-center gap-1">
-            <QRCodeSVG value={l.url} size={84} fgColor={l.color} />
-            <span className="text-xs font-semibold" style={{ color: l.color }}>
-              {l.label}
+    <div className={`items-center gap-3 rounded-2xl bg-white p-3 text-black shadow-xl ${className}`}>
+      {links.map((l) => (
+        <QRCodeSVG key={l.label} value={l.url} size={88} fgColor={l.color} className="shrink-0" />
+      ))}
+      <div className="max-w-[170px]">
+        <p className="text-sm font-black leading-tight">Liked the roast?</p>
+        <p className="mt-1 text-xs leading-snug text-neutral-600">
+          Connect with <b className="text-black">{BUILDER.name}</b> on{" "}
+          {links.map((l, i) => (
+            <span key={l.label}>
+              {i > 0 && " & "}
+              <b style={{ color: l.color }}>{l.label}</b>
             </span>
-          </div>
-        ))}
+          ))}
+        </p>
       </div>
     </div>
   );
