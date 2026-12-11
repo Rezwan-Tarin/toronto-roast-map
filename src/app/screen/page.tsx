@@ -50,6 +50,22 @@ export default function Screen() {
 
   const totalVotes = takes.reduce((n, t) => n + t.vote_count, 0);
 
+  // close the verdict with the X, Escape, or a click anywhere outside the banner
+  const bannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!summary) return;
+    const onDown = (e: PointerEvent) => {
+      if (bannerRef.current && !bannerRef.current.contains(e.target as Node)) setSummary(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSummary(null);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [summary]);
+
   const summarize = useCallback(async () => {
     setSummarizing(true);
     setSummaryError(null);
@@ -73,9 +89,10 @@ export default function Screen() {
 
         {/* AI banner */}
         <div className="pointer-events-none absolute inset-x-0 top-0 p-3 pr-16 lg:p-6 lg:pr-20">
-          <div className="pointer-events-auto max-w-3xl rounded-2xl bg-panel p-3 backdrop-blur lg:p-5">
+          <div ref={bannerRef} className="pointer-events-auto max-w-3xl rounded-2xl bg-panel p-3 backdrop-blur lg:p-5">
             <div className="flex items-center justify-between gap-4">
               <h1 className="text-lg font-black tracking-tight lg:text-3xl">🔥 State of Toronto, tonight</h1>
+              <div className="flex shrink-0 items-center gap-2">
               <button
                 onClick={summarize}
                 disabled={summarizing || takes.length === 0}
@@ -83,6 +100,16 @@ export default function Screen() {
               >
                 {summarizing ? "Roasting…" : summary ? "Refresh" : "Roast the city"}
               </button>
+              {summary && (
+                <button
+                  onClick={() => setSummary(null)}
+                  aria-label="Close verdict"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-field text-lg font-bold text-muted hover:text-fg"
+                >
+                  ✕
+                </button>
+              )}
+              </div>
             </div>
             {summary ? (
               <div key={summary.summary} className="banner-in mt-3 space-y-3">

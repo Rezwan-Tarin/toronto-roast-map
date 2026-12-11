@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { CATEGORIES, catMeta, ensureUser, supabase, type Category, type Take } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
 import ThemeToggle from "@/components/ThemeToggle";
-import { FollowLinks } from "@/components/FollowCard";
+import FollowCard, { FollowLinks } from "@/components/FollowCard";
+import TopRoastsPanel from "@/components/TopRoastsPanel";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
@@ -21,6 +22,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [showIntro, setShowIntro] = useState(false);
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem("roast-intro-seen")) setShowIntro(true);
@@ -108,15 +110,34 @@ export default function Home() {
                   ? "No roasts yet. Be the first!"
                   : `${takes.length} roasts · tap a pin to vote`}
           </p>
-          <a
-            href="/screen"
+          <button
+            onClick={() => {
+              if (!showTop) {
+                setSelected(null);
+                setDraft(null);
+              }
+              setShowTop(!showTop);
+            }}
+            aria-expanded={showTop}
             className="mt-2 inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1.5 text-sm font-bold text-black"
           >
-            🏆 See top roasts
-          </a>
+            🏆 {showTop ? "Hide top roasts" : "See top roasts"}
+          </button>
         </div>
       </div>
       <ThemeToggle className="absolute right-4 top-4" />
+      {!showTop && !draft && !live && <FollowCard className="absolute bottom-8 right-6 hidden lg:flex" />}
+
+      <TopRoastsPanel
+        open={showTop}
+        onClose={() => setShowTop(false)}
+        takes={takes}
+        onPick={(t) => {
+          setDraft(null);
+          setSelected(t);
+          if (window.innerWidth < 1024) setShowTop(false); // phones: get out of the way so the pin is visible
+        }}
+      />
 
       {toast && (
         <div className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg shadow-lg">
@@ -173,7 +194,7 @@ export default function Home() {
 
       {/* compose sheet */}
       {draft && (
-        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
+        <div className="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
           <div className="mx-auto max-w-md space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -224,7 +245,7 @@ export default function Home() {
 
       {/* take detail sheet */}
       {live && (
-        <div className="sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
+        <div className="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl bg-surface p-5 pb-8 shadow-2xl">
           <div className="mx-auto max-w-md space-y-4">
             <div className="flex items-center justify-between">
               <span

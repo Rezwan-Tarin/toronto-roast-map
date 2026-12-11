@@ -12,7 +12,12 @@ export default function FollowCard({ className = "" }: { className?: string }) {
   if (!links.length) return null;
 
   return (
-    <div className={`items-center gap-3 rounded-2xl bg-white p-3 text-black shadow-xl ${className}`}>
+    <a
+      href={links[0].url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`items-center gap-3 rounded-2xl bg-white p-3 text-black shadow-xl transition hover:scale-[1.02] ${className}`}
+    >
       {links.map((l) => (
         <QRCodeSVG key={l.label} value={l.url} size={88} fgColor={l.color} className="shrink-0" />
       ))}
@@ -28,7 +33,7 @@ export default function FollowCard({ className = "" }: { className?: string }) {
           ))}
         </p>
       </div>
-    </div>
+    </a>
   );
 }
 
