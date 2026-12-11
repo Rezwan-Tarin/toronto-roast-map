@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { catMeta } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
@@ -9,12 +9,26 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
-const ROW_H = 68;
+const MAX_ROW_H = 58;
+const MIN_ROW_H = 30;
 
 type Summary = { summary: string; themes: string[] };
 
 export default function Screen() {
   const { takes, fresh } = useTakes();
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [rowH, setRowH] = useState(MAX_ROW_H);
+
+  // fit 10 rows into whatever height is left above the QR card
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() =>
+      setRowH(Math.max(MIN_ROW_H, Math.min(MAX_ROW_H, Math.floor(el.clientHeight / 10))))
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [joinUrl, setJoinUrl] = useState("");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summarizing, setSummarizing] = useState(false);
@@ -99,8 +113,8 @@ export default function Screen() {
 
       {/* sidebar */}
       <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-side p-6">
-        <h2 className="mb-4 text-xl font-bold">🏆 Top 10 roasts</h2>
-        <div className="relative flex-1" style={{ minHeight: ROW_H * 10 }}>
+        <h2 className="mb-3 text-xl font-bold">🏆 Top 10 roasts</h2>
+        <div ref={boardRef} className="relative min-h-0 flex-1 overflow-hidden">
           {top.length === 0 && <p className="text-muted">No roasts yet. Scan the code and be first.</p>}
           {stable.map((t) => {
             const rank = rankOf.get(t.id)!;
@@ -109,16 +123,16 @@ export default function Screen() {
               <div
                 key={t.id}
                 className="absolute inset-x-0 flex items-center gap-3 rounded-xl px-2 transition-transform duration-700 ease-out"
-                style={{ height: ROW_H - 6, transform: `translateY(${rank * ROW_H}px)` }}
+                style={{ height: rowH - 6, transform: `translateY(${rank * rowH}px)` }}
               >
                 <span className="w-6 text-right text-lg font-black text-muted">{rank + 1}</span>
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg"
-                  style={{ background: c.color }}
+                  className="flex shrink-0 items-center justify-center rounded-full text-base"
+                  style={{ background: c.color, width: Math.min(36, rowH - 10), height: Math.min(36, rowH - 10) }}
                 >
                   {c.emoji}
                 </span>
-                <p className="line-clamp-2 flex-1 text-sm leading-snug">{t.body}</p>
+                <p className={`${rowH < 52 ? "line-clamp-1" : "line-clamp-2"} flex-1 text-sm leading-snug`}>{t.body}</p>
                 <span className="shrink-0 rounded-full bg-orange-500/20 px-2 py-1 text-sm font-bold text-orange-400">
                   {t.vote_count}
                 </span>
@@ -127,13 +141,26 @@ export default function Screen() {
           })}
         </div>
 
-        <div className="mt-4 flex items-center gap-4 rounded-2xl bg-white p-4 text-black">
-          {joinUrl && <QRCodeSVG value={joinUrl} size={120} />}
-          <div>
-            <p className="text-xl font-black leading-tight">Scan to roast</p>
-            <p className="text-sm text-neutral-600">No signup. Drop a take, vote on others.</p>
-            <p className="mt-1 break-all text-xs text-muted">{joinUrl.replace(/^https?:\/\//, "")}</p>
+        {/* join + how to play */}
+        <div className="mt-4 rounded-2xl bg-white p-4 text-black">
+          <p className="text-xl font-black leading-tight">📱 Play along: scan with your phone camera</p>
+          <div className="mt-3 flex items-center gap-4">
+            {joinUrl && <QRCodeSVG value={joinUrl} size={132} className="shrink-0" />}
+            <ol className="space-y-2 text-sm leading-snug">
+              <li>
+                <b className="text-orange-600">1.</b> Scan the code. You're in, no signup.
+              </li>
+              <li>
+                <b className="text-orange-600">2.</b> Tap <b>＋ Add a roast</b> and complain about Toronto.
+              </li>
+              <li>
+                <b className="text-orange-600">3.</b> Tap a pin and hit <b>Agree</b>. Top roasts land here.
+              </li>
+            </ol>
           </div>
+          <p className="mt-2 text-xs text-neutral-500">
+            No camera? Go to <b className="text-black">{joinUrl.replace(/^https?:\/\//, "")}</b>
+          </p>
         </div>
       </aside>
     </main>

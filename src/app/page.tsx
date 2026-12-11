@@ -19,6 +19,16 @@ export default function Home() {
   const [category, setCategory] = useState<Category>("transit");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [showIntro, setShowIntro] = useState(false);
+
+  useEffect(() => {
+    if (!localStorage.getItem("roast-intro-seen")) setShowIntro(true);
+  }, []);
+
+  function closeIntro() {
+    localStorage.setItem("roast-intro-seen", "1");
+    setShowIntro(false);
+  }
 
   useEffect(() => {
     ensureUser()
@@ -104,6 +114,37 @@ export default function Home() {
       {toast && (
         <div className="absolute left-1/2 top-24 -translate-x-1/2 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg shadow-lg">
           {toast}
+        </div>
+      )}
+
+      {/* first-visit how-to-play */}
+      {showIntro && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 p-6 backdrop-blur-sm">
+          <div className="banner-in w-full max-w-sm space-y-4 rounded-3xl bg-surface p-6 shadow-2xl">
+            <h2 className="text-2xl font-black">🔥 Roast Toronto</h2>
+            <p className="text-muted">What's wrong with this city? Put it on the map. The best roasts go up on the big screen.</p>
+            <ol className="space-y-3">
+              {[
+                ["＋", "Tap Add a roast", "Write your hot take and pick a category."],
+                ["📍", "Tap the map to place it", "Where does it happen? Union, the Gardiner, your landlord's building..."],
+                ["👍", "Tap any pin to vote", "Agree with the roasts that hit home."],
+              ].map(([icon, head, body]) => (
+                <li key={head} className="flex gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 font-bold text-black">
+                    {icon}
+                  </span>
+                  <div>
+                    <p className="font-semibold">{head}</p>
+                    <p className="text-sm text-muted">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button onClick={closeIntro} className="w-full rounded-xl bg-orange-500 py-3 font-bold text-black">
+              Let's roast
+            </button>
+            <p className="text-center text-xs text-muted">Anonymous. Up to 5 roasts each. Keep it fun.</p>
+          </div>
         </div>
       )}
 
