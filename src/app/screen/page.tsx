@@ -6,6 +6,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { catMeta } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
 import ThemeToggle from "@/components/ThemeToggle";
+import FollowCard from "@/components/FollowCard";
+import { SITE_URL } from "@/lib/config";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
@@ -29,12 +31,10 @@ export default function Screen() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const [joinUrl, setJoinUrl] = useState("");
+  const joinUrl = SITE_URL;
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summarizing, setSummarizing] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
-
-  useEffect(() => setJoinUrl(window.location.origin), []);
 
   const top = useMemo(
     () =>
@@ -66,16 +66,16 @@ export default function Screen() {
   }, []);
 
   return (
-    <main className="fixed inset-0 flex overflow-hidden bg-bg">
+    <main className="fixed inset-0 flex flex-col overflow-y-auto bg-bg lg:flex-row lg:overflow-hidden">
       {/* map */}
-      <div className="relative flex-1">
+      <div className="relative h-[55vh] shrink-0 lg:h-auto lg:flex-1">
         <TakeMap takes={takes} fresh={fresh} scale={1.4} />
 
         {/* AI banner */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 p-6">
-          <div className="pointer-events-auto max-w-3xl rounded-2xl bg-panel p-5 backdrop-blur">
+        <div className="pointer-events-none absolute inset-x-0 top-0 p-3 pr-16 lg:p-6 lg:pr-20">
+          <div className="pointer-events-auto max-w-3xl rounded-2xl bg-panel p-3 backdrop-blur lg:p-5">
             <div className="flex items-center justify-between gap-4">
-              <h1 className="text-3xl font-black tracking-tight">🔥 State of Toronto, tonight</h1>
+              <h1 className="text-lg font-black tracking-tight lg:text-3xl">🔥 State of Toronto, tonight</h1>
               <button
                 onClick={summarize}
                 disabled={summarizing || takes.length === 0}
@@ -96,7 +96,7 @@ export default function Screen() {
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-muted">
+              <p className="mt-2 hidden text-muted lg:block">
                 {summaryError ?? "Drop some roasts, then hit the button for tonight's verdict."}
               </p>
             )}
@@ -104,17 +104,21 @@ export default function Screen() {
         </div>
 
         {/* stats */}
-        <div className="absolute bottom-6 left-6 flex gap-3">
+        <div className="absolute bottom-3 left-3 flex gap-3 lg:bottom-6 lg:left-6">
           <Stat label="roasts" value={takes.length} />
           <Stat label="votes" value={totalVotes} />
         </div>
-        <ThemeToggle className="absolute right-6 top-6" />
+        <FollowCard className="absolute bottom-10 right-6 hidden lg:block" />
+        <ThemeToggle className="absolute right-3 top-3 lg:right-6 lg:top-6" />
       </div>
 
       {/* sidebar */}
-      <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-side p-6">
-        <h2 className="mb-3 text-xl font-bold">🏆 Top 10 roasts</h2>
-        <div ref={boardRef} className="relative min-h-0 flex-1 overflow-hidden">
+      <aside className="flex w-full shrink-0 flex-col border-t border-line bg-side p-4 lg:w-[420px] lg:border-l lg:border-t-0 lg:p-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-xl font-bold">🏆 Top 10 roasts</h2>
+          <a href="/" className="rounded-full bg-orange-500 px-3 py-1.5 text-sm font-bold text-black lg:hidden">＋ Add a roast</a>
+        </div>
+        <div ref={boardRef} className="relative h-[580px] shrink-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1">
           {top.length === 0 && <p className="text-muted">No roasts yet. Scan the code and be first.</p>}
           {stable.map((t) => {
             const rank = rankOf.get(t.id)!;
@@ -142,7 +146,7 @@ export default function Screen() {
         </div>
 
         {/* join + how to play */}
-        <div className="mt-4 rounded-2xl bg-white p-4 text-black">
+        <div className="mt-4 hidden rounded-2xl bg-white p-4 text-black lg:block">
           <p className="text-xl font-black leading-tight">📱 Play along: scan with your phone camera</p>
           <div className="mt-3 flex items-center gap-4">
             {joinUrl && <QRCodeSVG value={joinUrl} size={132} className="shrink-0" />}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CATEGORIES, catMeta, ensureUser, supabase, type Category, type Take } from "@/lib/supabase";
 import { useTakes } from "@/lib/useTakes";
 import ThemeToggle from "@/components/ThemeToggle";
+import { FollowLinks } from "@/components/FollowCard";
 
 const TakeMap = dynamic(() => import("@/components/TakeMap"), { ssr: false });
 
@@ -107,6 +108,12 @@ export default function Home() {
                   ? "No roasts yet. Be the first!"
                   : `${takes.length} roasts · tap a pin to vote`}
           </p>
+          <a
+            href="/screen"
+            className="mt-2 inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1.5 text-sm font-bold text-black"
+          >
+            🏆 See top roasts
+          </a>
         </div>
       </div>
       <ThemeToggle className="absolute right-4 top-4" />
@@ -144,6 +151,7 @@ export default function Home() {
               Let's roast
             </button>
             <p className="text-center text-xs text-muted">Anonymous. Up to 5 roasts each. Keep it fun.</p>
+            <FollowLinks />
           </div>
         </div>
       )}
