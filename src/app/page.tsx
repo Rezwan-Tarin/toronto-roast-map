@@ -45,6 +45,8 @@ export default function Home() {
       .catch((e) => setAuthError(e?.message ?? "Could not sign in"));
   }, []);
 
+  const totalVotes = takes.reduce((n, t) => n + t.vote_count, 0);
+
   // keep the open take in sync with realtime vote counts
   const live = selected ? takes.find((t) => t.id === selected.id) ?? selected : null;
 
@@ -110,7 +112,11 @@ export default function Home() {
                 ? "Loading roasts…"
                 : takes.length === 0
                   ? "No roasts yet. Be the first!"
-                  : `${takes.length} roasts · tap a pin to vote`}
+                  : (
+                    <>
+                      {takes.length} roasts<span className="sm:hidden"> · {totalVotes} votes</span> · tap a pin to vote
+                    </>
+                  )}
           </p>
           <button
             onClick={() => {
@@ -129,6 +135,14 @@ export default function Home() {
       </div>
       <ThemeToggle className="absolute right-4 top-4" />
       {!showTop && !draft && !live && <FollowCard className="absolute bottom-8 right-6 hidden lg:flex" />}
+
+      {/* live counters (phones get them in the header card instead) */}
+      {!draft && !live && (
+        <div className="absolute bottom-8 left-6 hidden gap-3 sm:flex">
+          <Stat label="roasts" value={takes.length} />
+          <Stat label="votes" value={totalVotes} />
+        </div>
+      )}
 
       <TopRoastsPanel
         open={showTop}
@@ -275,5 +289,14 @@ export default function Home() {
         </div>
       )}
     </main>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl bg-panel px-5 py-3 shadow-lg backdrop-blur">
+      <div className="text-3xl font-black tabular-nums">{value}</div>
+      <div className="text-xs uppercase tracking-widest text-muted">{label}</div>
+    </div>
   );
 }
