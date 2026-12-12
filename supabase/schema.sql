@@ -1,6 +1,6 @@
 -- Toronto Roast Map schema. Paste into Supabase SQL editor and run once.
--- Fixes vs. the plan: vote_count can't be spoofed on insert, search_path pinned
--- on security definer functions, max 5 takes per user.
+-- Fixes vs. the plan: vote_count/owner/timestamp can't be spoofed on insert, search_path
+-- pinned on security definer functions, max 5 takes per user, votes private.
 
 create table if not exists takes (
   id uuid primary key default gen_random_uuid(),
@@ -37,12 +37,18 @@ drop trigger if exists votes_bump on votes;
 create trigger votes_bump after insert or delete on votes
 for each row execute function bump_votes();
 
--- New takes: force vote_count = 0 and cap at 5 per user.
+-- New takes: server sets owner + timestamp, forces vote_count = 0, caps at 5 per user.
 create or replace function guard_take() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.';
+  end if;
+  new.user_id := auth.uid();
+  new.created_at := now();
   new.vote_count := 0;
   new.photo_url := null;
+  perform pg_advisory_xact_lock(hashtext(new.user_id::text));
   if (select count(*) from takes where user_id = new.user_id) >= 5 then
     raise exception 'Max 5 takes per person. Go vote instead.';
   end if;
@@ -60,13 +66,16 @@ alter table votes enable row level security;
 drop policy if exists "read takes" on takes;
 drop policy if exists "insert own take" on takes;
 drop policy if exists "read votes" on votes;
+drop policy if exists "read own votes" on votes;
 drop policy if exists "insert own vote" on votes;
 drop policy if exists "delete own vote" on votes;
 
 create policy "read takes" on takes for select using (true);
 create policy "insert own take" on takes for insert to authenticated
   with check (auth.uid() = user_id);
-create policy "read votes" on votes for select using (true);
+-- votes are private: totals are public via takes.vote_count
+create policy "read own votes" on votes for select to authenticated
+  using (auth.uid() = user_id);
 create policy "insert own vote" on votes for insert to authenticated
   with check (auth.uid() = user_id);
 create policy "delete own vote" on votes for delete to authenticated
@@ -74,7 +83,8 @@ create policy "delete own vote" on votes for delete to authenticated
 
 -- Table privileges (newer projects don't auto-grant to API roles). RLS still applies on top.
 grant usage on schema public to anon, authenticated;
-grant select on takes, votes to anon, authenticated;
+grant select on takes to anon, authenticated;
+grant select on votes to authenticated;
 grant insert on takes to authenticated;
 grant insert, delete on votes to authenticated;
 
