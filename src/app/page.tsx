@@ -25,7 +25,9 @@ export default function Home() {
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem("roast-intro-seen")) setShowIntro(true);
+    // ?board=1 (or the old /screen link) opens the panel straight away, e.g. for a projector
+    if (new URLSearchParams(window.location.search).has("board")) setShowTop(true);
+    else if (!localStorage.getItem("roast-intro-seen")) setShowIntro(true);
   }, []);
 
   function closeIntro() {
@@ -186,7 +188,9 @@ export default function Home() {
               lng: -79.3832 + (Math.random() - 0.5) * 0.06,
             })
           }
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full bg-orange-500 px-6 py-4 text-lg font-bold text-black shadow-2xl transition hover:scale-105"
+          className={`absolute bottom-8 -translate-x-1/2 rounded-full bg-orange-500 px-6 py-4 text-lg font-bold text-black shadow-2xl transition hover:scale-105 ${
+            showTop ? "hidden sm:block sm:left-[calc((100%-440px)/2)]" : "left-1/2"
+          }`}
         >
           ＋ Add a roast
         </button>

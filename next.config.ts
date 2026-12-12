@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // the big screen is now the panel on the home page; keep old links and QR codes working
+  async redirects() {
+    return [{ source: "/screen", destination: "/?board=1", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
